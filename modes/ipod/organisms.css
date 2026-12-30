@@ -14,13 +14,12 @@
 :root[data-mode="ipod"] .ipod-display {
   width: 300px; height: 300px;
   flex: none; overflow: hidden;
-  padding: var(--sn-spacing-lg);
+  /* Figma: a 4px INSIDE stroke over the 24 padding (content stays 252 square) */
+  padding: calc(var(--sn-spacing-lg) - var(--sn-border-width-lg));
   display: flex; flex-direction: column; gap: var(--sn-spacing-xs);
   background: var(--ipod-display-surface); color: var(--ipod-display-title);
+  border: var(--sn-border-width-lg) solid var(--ipod-display-ring);
   border-radius: var(--ipod-display-radius);
-  /* Figma: a 4px OUTSIDE stroke. Outside = it doesn't change the 300 box, so it is a
-     spread shadow rather than a border. */
-  box-shadow: 0 0 0 var(--sn-border-width-lg) var(--ipod-display-ring);
   /* the portrait device draws the same display at 0.8 (Figma 10:2526: 240, 3.2px ring) */
   zoom: var(--ipod-display-scale);
   view-transition-name: ipod-screen;
@@ -65,7 +64,7 @@
 /* ── header: type=landing page (2:411) and type=case study (16:20571) ── */
 :root[data-mode="ipod"] .ipod-header {
   flex: none; display: flex; align-items: center; justify-content: center;
-  padding: var(--sn-spacing-md) var(--sn-spacing-xl);
+  padding: var(--sn-spacing-sm) var(--sn-spacing-xl);     /* Figma 16:20594: 12 / 32 */
   background: var(--ipod-chrome-surface);
   border-bottom: var(--ipod-frame-border-width) solid var(--ipod-frame-border);
 }

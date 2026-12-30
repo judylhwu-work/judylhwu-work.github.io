@@ -36,19 +36,17 @@
 }
 
 :root[data-mode="ipod"] .ipod-notes {
-  margin: 0; max-width: min(640px, 100%); text-align: center;
-  padding: var(--sn-spacing-sm) var(--sn-spacing-md);
-  border: var(--sn-border-width-lg) solid var(--ipod-note-border);
+  /* Figma 2:481: fills its column up to 640; 16 padding with the 2px stroke drawn
+     inside it */
+  margin: 0; width: 100%; max-width: var(--ipod-notes-max); text-align: center;
+  padding: calc(var(--sn-spacing-md) - var(--ipod-note-border-width));
+  border: var(--ipod-note-border-width) solid var(--ipod-note-border);
   border-radius: var(--sn-radius-more-rounded);
   background: var(--ipod-note-surface); color: var(--ipod-note-ink);
   font: var(--sn-type-text-md-semibold);
+  overflow-wrap: break-word;
 }
-:root[data-mode="ipod"] .ipod-notes > span { display: block; white-space: nowrap; }
-/* Figma keeps the notes at three lines (315 wide), even where that runs into the
-   page's 48px side padding on a phone; the very narrowest screens let it wrap. */
-@media (max-width: 359px) {
-  :root[data-mode="ipod"] .ipod-notes > span { white-space: normal; }
-}
+:root[data-mode="ipod"] .ipod-notes > span { display: block; text-wrap: balance; }
 
 /* drawn, not native, so it matches Figma in every browser (Safari and iOS ignore
    styled native bars). Native scrolling still drives it; it only mirrors. */
