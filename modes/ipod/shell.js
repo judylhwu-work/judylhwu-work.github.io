@@ -78,8 +78,9 @@
     var host = el('p', 'ipod-host');
     var site = window.SiteModes.site();
     if (type === 'window') {
-      // Figma 16:20571: a breadcrumb, site > page; the site links back to the player
-      host.innerHTML = '<a class="ipod-host-link" href="' + esc(closeHref) + '">' + esc(site) + '</a> <span>&gt; ' + esc(title) + '</span>';
+      // Figma 16:20571: a breadcrumb, site > page; the site links back to the player.
+      // Full-screen windows (10:1390) show the page name alone: templates.css hides the rest.
+      host.innerHTML = '<a class="ipod-host-link" href="' + esc(closeHref) + '">' + esc(site) + '</a><span class="ipod-host-sep"> &gt; </span><span class="ipod-host-title">' + esc(title) + '</span>';
     } else {
       var name = site.split('.')[0];
       host.innerHTML = '<span class="ipod-host-name">' + esc(name) + '</span>' + esc(site.slice(name.length));
@@ -531,7 +532,21 @@
 
   /* ================= lifecycle ================= */
 
+  // The width of a classic scrollbar on this device (0 where scrollbars overlay the
+  // page). Professional keeps one beside the nav; this mode hides it, and the header
+  // adds the width back so its buttons don't move (templates.css, --ipod-gutter).
+  function scrollbarWidth() {
+    var probe = el('div');
+    probe.style.cssText = 'position:absolute;top:-9999px;width:100px;height:100px;overflow-y:scroll;scrollbar-gutter:stable'; // as style.css sets the page
+    doc.body.appendChild(probe);
+    var w = probe.offsetWidth - probe.clientWidth;
+    doc.body.removeChild(probe);
+    return w;
+  }
+
   function mount() {
+    root.style.setProperty('--ipod-gutter', scrollbarWidth() + 'px');
+    cleanups.push(function () { root.style.removeProperty('--ipod-gutter'); });
     var content = doc.querySelector('.page-content');
     var landing = !!doc.getElementById('projects');
     var header = buildHeader('landing');

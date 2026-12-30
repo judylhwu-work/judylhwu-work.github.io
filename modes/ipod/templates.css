@@ -5,8 +5,8 @@
  * HTML is untouched; these rules hide or rearrange what is already there and
  * place what shell.js adds.
  *
- *   frame       every page: the browser window fills the screen; the site nav
- *               steps aside (the header carries the mode, theme and close buttons)
+ *   frame       every page: the site nav steps aside; the header takes its place and
+ *               carries the mode, theme and close buttons
  *   landing     /portfolio/: header, then the player and notes (Figma 1:127)
  *   window      case studies, about, resume, the NDA gate and 404: the page opens
  *               as a window over the player (Figma 9:1248)
@@ -16,8 +16,14 @@
  */
 
 /* ── frame ── */
-/* Keep Professional's scrollbar behaviour (style.css: always reserve the gutter), so
-   nothing shifts sideways when the mode changes; the gutter takes the mode's surface. */
+/* The header runs edge to edge, so this mode drops Professional's always-on page
+   scrollbar (style.css). The page still scrolls; the window has its own drawn bar.
+   The header makes up the scrollbar's width (--ipod-gutter, measured by shell.js)
+   so its buttons stay exactly where the nav's are. */
+:root[data-mode="ipod"] {
+  overflow-y: auto; scrollbar-gutter: auto; scrollbar-width: none;
+}
+:root[data-mode="ipod"]::-webkit-scrollbar { display: none; }
 :root[data-mode="ipod"],
 :root[data-mode="ipod"] body { background: var(--ipod-page-surface); }
 :root[data-mode="ipod"] nav { display: none; }
@@ -26,29 +32,33 @@
   min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column;
   background: var(--ipod-page-surface);
-  border: var(--ipod-frame-border-width) solid var(--ipod-frame-border);
 }
 :root[data-mode="ipod"] main { flex: 1 0 auto; display: flex; flex-direction: column; }
 
 /* The page's header sits exactly where Professional's nav does, so switching modes
-   never moves bao or the moon. Every number mirrors the nav in style.css,
-   less the 4px frame around this mode:
-     height 60.39 (58 at <=480) = frame 4 + 8 + row 34.39 (32) + 10 + border 4;
+   never moves Bao or the moon. Figma 2:411 is 60 tall with 12 / 32 padding and 16
+   between the buttons; the numbers below follow the nav in style.css instead, which
+   lands within about a pixel of it:
+     height 60.39 (58 at <=480) = 12 + row 34.39 (32) + 10 + border 4;
                               the nav's row is its links' height: 6 + 20.39 line + 6 + 2
-     side    nav max(40px, (100% - 912px) / 2), 40 at <=1040, 16 at <=480; minus 4
+     side    nav max(40px, (100% - 912px) / 2), 40 at <=1040, 16 at <=480, measured
+             without the scrollbar the nav has beside it (added back on the right)
      gap     24 between the address and the buttons, as .nav-right */
 :root[data-mode="ipod"] .page-content > .ipod-header {
-  padding: 8px max(36px, calc((100% - 912px) / 2)) 10px;
+  --g: var(--ipod-gutter, 0px);
+  --side: max(40px, calc((100% - var(--g) - 912px) / 2));
+  padding: 12px calc(var(--side) + var(--g)) 10px var(--side);
 }
 :root[data-mode="ipod"] .page-content > .ipod-header .ipod-header-inner {
   max-width: none; min-height: 34.390625px; gap: var(--sn-spacing-lg);
 }
 @media (max-width: 1040px) {
-  :root[data-mode="ipod"] .page-content > .ipod-header { padding-inline: 36px; }
+  :root[data-mode="ipod"] .page-content > .ipod-header { --side: 40px; }
 }
 @media (max-width: 480px) {
-  :root[data-mode="ipod"] .page-content > .ipod-header { padding-inline: 12px; }
+  :root[data-mode="ipod"] .page-content > .ipod-header { --side: 16px; }
   :root[data-mode="ipod"] .page-content > .ipod-header .ipod-header-inner { min-height: 32px; }
+  :root[data-mode="ipod"] { --ipod-header-h: 58px; }
 }
 
 /* ── landing ── */
@@ -94,18 +104,16 @@
     padding: var(--sn-spacing-lg) var(--sn-spacing-lg) var(--sn-spacing-2xl);
   }
   :root[data-mode="ipod"] .ipod-home { padding: var(--sn-spacing-3xl); gap: var(--sn-spacing-xl); }  /* 10:1380: 48, 32 apart */
-  :root[data-mode="ipod"] .ipod-header--window { padding: var(--sn-spacing-md) var(--sn-spacing-lg); }
 }
 /* Phones and tablets in portrait, and short landscape screens: the window takes
-   the whole browser (Figma 10:1388), inside the frame's own border. */
+   the whole browser (Figma 10:1390): no edge, and the title bar shows the page's
+   name alone (the close button leads back) */
 @media (orientation: portrait), (max-height: 500px) {
-  :root[data-mode="ipod"] .ipod-overlay {
-    padding: 0; background: var(--ipod-page-surface);
-    border: var(--ipod-frame-border-width) solid var(--ipod-frame-border);
-  }
-  :root[data-mode="ipod"] .ipod-window { border-radius: 0; }
-  :root[data-mode="ipod"] .ipod-window .ipod-header { padding: var(--sn-spacing-md) var(--sn-spacing-lg); }
-  :root[data-mode="ipod"] .ipod-window-body { padding: var(--sn-spacing-lg); }
+  :root[data-mode="ipod"] .ipod-overlay { padding: 0; background: var(--ipod-window-surface-full); }
+  :root[data-mode="ipod"] .ipod-window { border: 0; border-radius: 0; background: var(--ipod-window-surface-full); }
+  :root[data-mode="ipod"] .ipod-window-body { padding: var(--sn-spacing-lg); background: var(--ipod-window-surface-full); }
+  :root[data-mode="ipod"] .ipod-host-link,
+  :root[data-mode="ipod"] .ipod-host-sep { display: none; }
   :root[data-mode="ipod"] .ipod-home--backdrop { visibility: hidden; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
